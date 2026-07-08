@@ -1,0 +1,16 @@
+{
+  "name": "tc-089-car-rental-automation",
+  "version": "1.0.0",
+  "description": "Playwright + TypeScript automation for TC-089: core car rental flow from search to details/extras page",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "report": "playwright show-report",
+    "install:browsers": "playwright install --with-deps chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "@types/node": "^20.14.0",
+    "typescript": "^5.5.0"
+  }
+}
