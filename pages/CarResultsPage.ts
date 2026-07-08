@@ -240,22 +240,48 @@ export class CarResultsPage {
     return cards.count();
   }
 
-  async selectFirstCar(): Promise<void> {
+  /**
+   * Clicks "View deal" for the first result and returns the page the deal
+   * actually opens on.
+   *
+   * Confirmed from a live trace: "View deal" opens in a **new browser tab**
+   * (a `popup`/`newPage` event), not a same-tab navigation - every earlier
+   * "the screenshot looks right but the test still fails" report was this:
+   * we kept asserting against the original results-page `Page` object,
+   * which never navigates anywhere, while the real deal content rendered
+   * on a second `Page` we never captured. Everything after "View deal"
+   * (CarDetailsPage) must be driven off the page returned here, not off
+   * `this.page`.
+   */
+  async selectFirstCar(): Promise<Page> {
     await this.dismissSignInPromptIfPresent();
     const cards = await this.resolvedResultCards();
     const firstCard = cards.first();
 
+    const context = this.page.context();
+    const popupPromise = context.waitForEvent('page', { timeout: 45_000 });
+
+    let clicked = false;
     // Prefer a button scoped to the first card if present, else fall back to
     // the first select/book button on the page.
     for (const candidate of this.selectCarButtonCandidates()) {
       const scoped = firstCard.locator(candidate);
       if ((await scoped.count()) > 0) {
         await scoped.first().click();
-        return;
+        clicked = true;
+        break;
       }
     }
+    if (!clicked) {
+      const pageWideButton = await this.firstMatch(this.selectCarButtonCandidates());
+      await pageWideButton.click();
+    }
 
-    const pageWideButton = await this.firstMatch(this.selectCarButtonCandidates());
-    await pageWideButton.click();
+    // If it didn't open a new tab after all (e.g. a future markup change
+    // makes it a same-tab navigation), fall back to the original page
+    // instead of hanging on an event that will never fire.
+    const dealPage = await popupPromise.catch(() => this.page);
+    await dealPage.waitForLoadState('domcontentloaded').catch(() => {});
+    return dealPage;
   }
 }

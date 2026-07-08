@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { Page, test, expect } from '@playwright/test';
 import { CarSearchPage } from '../pages/CarSearchPage';
 import { CarResultsPage } from '../pages/CarResultsPage';
 import { CarDetailsPage } from '../pages/CarDetailsPage';
@@ -26,7 +26,8 @@ test.describe('TC-089 - Core car rental flow', () => {
   test('user can search for New York and reach the car details/extras page', async ({ page }) => {
     const searchPage = new CarSearchPage(page);
     const resultsPage = new CarResultsPage(page);
-    const detailsPage = new CarDetailsPage(page);
+    let detailsPage: CarDetailsPage;
+    let dealPage: Page;
 
     await test.step('1. Land on the cars search page', async () => {
       await searchPage.goto();
@@ -45,11 +46,16 @@ test.describe('TC-089 - Core car rental flow', () => {
     });
 
     await test.step('4. Select the first available car', async () => {
-      await resultsPage.selectFirstCar();
+      // "View deal" opens the details/extras page in a new browser tab
+      // (confirmed via trace) rather than navigating the current page, so
+      // everything from here on must be driven off the page it returns.
+      dealPage = await resultsPage.selectFirstCar();
+      detailsPage = new CarDetailsPage(dealPage);
     });
 
     await test.step('5. Confirm the details/extras page is reached', async () => {
       await detailsPage.assertReached();
+      await detailsPage.expectPriceBreakdownVisible();
     });
   });
 });

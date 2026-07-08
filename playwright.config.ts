@@ -9,7 +9,7 @@ export default defineConfig({
   // Bumped up: the live site can take well over 10-20s to navigate from the
   // results page to the details/extras page after "View deal" (price/
   // availability recalculation), and the sign-in-prompt retry loop alone
-  // can run up to 45s. Give the overall test plenty of headroom.
+  // can run up to 60s. Give the overall test plenty of headroom.
   timeout: 150_000,
   expect: { timeout: 20_000 },
   fullyParallel: false,
