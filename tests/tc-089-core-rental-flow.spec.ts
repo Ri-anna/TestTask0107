@@ -30,7 +30,6 @@ test.describe('TC-089 - Core car rental flow', () => {
 
     await test.step('1. Land on the cars search page', async () => {
       await searchPage.goto();
-      await searchPage.acceptCookiesIfPresent();
       await searchPage.assertLoaded();
     });
 

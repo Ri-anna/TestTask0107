@@ -40,9 +40,12 @@ npm run report
 
 ## Notes
 
-- Targets `https://www.booking.com/cars/index.html`. Selectors use resilient,
-  semantic locators (`getByRole`/`getByPlaceholder` with `.or()` fallbacks)
-  since booking.com's markup varies by locale/A-B test cohort.
+- Targets `https://www.booking.com/cars/index.html`. Selectors follow the
+  `firstMatch()` candidate-list pattern (each page object tries a list of
+  plausible role/label/placeholder/testid locators in order and uses
+  whichever resolves first) since booking.com's markup varies by locale/A-B
+  test cohort. If a locator stops matching after a site update, update the
+  relevant `*Candidates()` array in the page object.
 - Pick-up/drop-off dates are left at the widget's default preselected values.
 - The flow intentionally stops at the details/extras page and does not enter
   payment or personal details.
