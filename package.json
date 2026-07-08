@@ -1,12 +1,14 @@
 {
   "name": "tc-089-car-rental-automation",
   "version": "1.0.0",
-  "description": "Playwright + TypeScript automation for TC-089: core car rental flow from search to details/extras page",
+  "description": "Playwright + TypeScript automation: TC-089 core car rental flow, plus API CRUD tests for api.restful-api.dev/objects",
   "scripts": {
     "test": "playwright test",
-    "test:headed": "playwright test --headed",
-    "test:debug": "playwright test --debug",
-    "test:ui": "playwright test --ui",
+    "test:ui": "playwright test --project=car-rental-ui",
+    "test:api": "playwright test --project=api-tests",
+    "test:headed": "playwright test --project=car-rental-ui --headed",
+    "test:debug": "playwright test --project=car-rental-ui --debug",
+    "test:mode-ui": "playwright test --ui",
     "report": "playwright show-report",
     "install:browsers": "playwright install --with-deps chromium",
     "codegen": "playwright codegen https://www.booking.com/cars/index.html",

@@ -11,5 +11,5 @@
     "resolveJsonModule": true,
     "outDir": "dist"
   },
-  "include": ["tests", "pages", "playwright.config.ts"]
+  "include": ["tests", "pages", "APItests", "playwright.config.ts"]
 }

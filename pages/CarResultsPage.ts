@@ -1,4 +1,4 @@
-import { Locator, Page, expect } from '@playwright/test';
+import { Locator, Page } from '@playwright/test';
 
 /**
  * Page Object for the car search results listing.
@@ -183,7 +183,10 @@ export class CarResultsPage {
         return await check();
       } catch (err) {
         lastError = err;
-        await this.page.waitForTimeout(1_000);
+        // No fixed sleep here: dismissSignInPromptIfPresent() and check()
+        // (via firstMatch's locator.waitFor) already block on real page
+        // state before the next attempt, so retries are naturally paced
+        // without an unconditional page.waitForTimeout().
       }
     }
     throw lastError instanceof Error ? lastError : new Error('Timed out waiting on results page.');
@@ -223,16 +226,21 @@ export class CarResultsPage {
     throw new Error('None of the candidate result-card locators matched any elements.');
   }
 
-  async waitForResults(): Promise<void> {
-    await expect(this.page).toHaveURL(/search|results/i, { timeout: 30_000 });
+  /**
+   * Waits for the results page to load and a result card to become
+   * visible, then returns that card locator. Assertions are left to the
+   * caller (see testing conventions: "keep assertions in tests whenever
+   * possible").
+   */
+  async waitForResults(): Promise<Locator> {
+    await this.page.waitForURL(/search|results/i, { timeout: 30_000 });
     // The sign-in prompt can appear at any point (not tied to this specific
     // action), so keep re-checking for and dismissing it while waiting for
     // a result card to become visible, instead of a single dismiss-then-wait.
-    const cards = await this.retryDismissingPromptUntil(
+    return this.retryDismissingPromptUntil(
       () => this.firstMatch(this.resultCardCandidates(), 3_000),
       60_000
     );
-    await expect(cards).toBeVisible();
   }
 
   async resultCount(): Promise<number> {

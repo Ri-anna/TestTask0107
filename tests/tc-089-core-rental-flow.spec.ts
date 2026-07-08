@@ -31,7 +31,9 @@ test.describe('TC-089 - Core car rental flow', () => {
 
     await test.step('1. Land on the cars search page', async () => {
       await searchPage.goto();
-      await searchPage.assertLoaded();
+      const locationInput = await searchPage.waitForLoaded();
+      await expect(page).toHaveURL(/\/cars\//);
+      await expect(locationInput).toBeVisible();
     });
 
     await test.step('2. Enter a pick-up location and submit the search', async () => {
@@ -40,7 +42,9 @@ test.describe('TC-089 - Core car rental flow', () => {
     });
 
     await test.step('3. Confirm results are returned', async () => {
-      await resultsPage.waitForResults();
+      const resultCard = await resultsPage.waitForResults();
+      await expect(page).toHaveURL(/search|results/i);
+      await expect(resultCard).toBeVisible();
       const count = await resultsPage.resultCount();
       expect(count).toBeGreaterThan(0);
     });
@@ -54,8 +58,14 @@ test.describe('TC-089 - Core car rental flow', () => {
     });
 
     await test.step('5. Confirm the details/extras page is reached', async () => {
-      await detailsPage.assertReached();
-      await detailsPage.expectPriceBreakdownVisible();
+      await detailsPage.waitForReached();
+      await expect(dealPage).toHaveURL(/\/package\/deal\//i);
+      await expect(detailsPage.backToSearchResultsLink.first()).toBeVisible();
+      await expect(detailsPage.yourDealText.first()).toBeVisible();
+      await expect(detailsPage.nextAddExtrasText.first()).toBeVisible();
+      await expect(detailsPage.freeCancellationText.first()).toBeVisible();
+      await expect(detailsPage.greatChoiceText.first()).toBeVisible();
+      await expect(detailsPage.carPriceBreakdownText.first()).toBeVisible({ timeout: 15_000 });
     });
   });
 });

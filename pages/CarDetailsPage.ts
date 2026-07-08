@@ -1,4 +1,4 @@
-import { Locator, Page, expect } from '@playwright/test';
+import { Locator, Page } from '@playwright/test';
 
 /**
  * Page Object for the car details / extras page reached after selecting a
@@ -57,18 +57,19 @@ export class CarDetailsPage {
    * comfortably take longer than the default expect timeout - so the first
    * check here waits well beyond it.
    */
-  async assertReached(): Promise<void> {
-    await expect(this.page).toHaveURL(/\/package\/deal\//i, { timeout: 45_000 });
+  /**
+   * Waits for the details/extras page to finish loading (URL plus the key
+   * page markers). Assertions are left to the caller (see testing
+   * conventions: "keep assertions in tests whenever possible") — this only
+   * waits for state, it doesn't assert on it.
+   */
+  async waitForReached(): Promise<void> {
+    await this.page.waitForURL(/\/package\/deal\//i, { timeout: 45_000 });
 
-    await expect(this.backToSearchResultsLink.first()).toBeVisible();
-    await expect(this.yourDealText.first()).toBeVisible();
-    await expect(this.nextAddExtrasText.first()).toBeVisible();
-    await expect(this.freeCancellationText.first()).toBeVisible();
-    await expect(this.greatChoiceText.first()).toBeVisible();
-  }
-
-  /** Checks the "Car price breakdown" section is shown on the details/extras page. */
-  async expectPriceBreakdownVisible(): Promise<void> {
-    await expect(this.carPriceBreakdownText.first()).toBeVisible({ timeout: 15_000 });
+    await this.backToSearchResultsLink.first().waitFor({ state: 'visible', timeout: 15_000 });
+    await this.yourDealText.first().waitFor({ state: 'visible', timeout: 15_000 });
+    await this.nextAddExtrasText.first().waitFor({ state: 'visible', timeout: 15_000 });
+    await this.freeCancellationText.first().waitFor({ state: 'visible', timeout: 15_000 });
+    await this.greatChoiceText.first().waitFor({ state: 'visible', timeout: 15_000 });
   }
 }

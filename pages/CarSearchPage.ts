@@ -1,4 +1,4 @@
-import { Locator, Page, expect } from '@playwright/test';
+import { Locator, Page } from '@playwright/test';
 
 /**
  * Page Object for https://www.booking.com/cars/index.html
@@ -133,9 +133,13 @@ export class CarSearchPage {
     ]);
   }
 
-  async assertLoaded(): Promise<void> {
-    await expect(this.page).toHaveURL(/\/cars\//);
-    const input = await this.firstMatch(this.locationInputCandidates());
-    await expect(input).toBeVisible();
+  /**
+   * Waits for the search page to finish loading and returns the resolved
+   * pick-up location input locator. Assertions are left to the caller (see
+   * testing conventions: "keep assertions in tests whenever possible").
+   */
+  async waitForLoaded(): Promise<Locator> {
+    await this.page.waitForURL(/\/cars\//, { timeout: 20_000 });
+    return this.firstMatch(this.locationInputCandidates());
   }
 }
