@@ -2,3 +2,12 @@ node_modules/
 test-results/
 playwright-report/
 dist/
+.env
+.env.*
+!.env.example
+*.log
+qa-report/
+
+# macOS metadata — exclude everywhere in the tree
+.DS_Store
+**/.DS_Store
