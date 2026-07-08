@@ -49,13 +49,14 @@ export class CarSearchPage {
 
   private locationInputCandidates(): Locator[] {
     return [
-      this.page.getByPlaceholder(/airport, city, region or specific address/i),
-      this.page.getByPlaceholder(/pick-up location/i),
-      this.page.getByRole('combobox', { name: /pick-up location|location/i }),
-      this.page.getByLabel(/pick-up location/i),
-      this.page.locator('[data-testid="input-location-field"]'),
-      this.page.locator('[data-testid="destination-input"]'),
-      this.page.locator('input[name="pickupLocation"]'),
+      // this.page.getByPlaceholder(/airport, city, region or specific address/i),
+      // this.page.getByPlaceholder(/pick-up location/i),
+      // this.page.getByRole('combobox', { name: /pick-up location|location/i }),
+      // this.page.getByLabel(/pick-up location/i),
+      // this.page.locator('[data-testid="input-location-field"]'),
+      // this.page.locator('[data-testid="destination-input"]'),
+      // this.page.locator('input[name="pickupLocation"]'),
+      this.page.getByRole('combobox', { name: 'Pick-up location' })
     ];
   }
 
@@ -70,9 +71,10 @@ export class CarSearchPage {
 
   private searchButtonCandidates(): Locator[] {
     return [
-      this.page.getByRole('button', { name: /^search$/i }),
-      this.page.getByTestId('search-button'),
-      this.page.locator('button[type="submit"]'),
+      // this.page.getByRole('button', { name: /^search$/i }),
+      // this.page.getByTestId('search-button'),
+      // this.page.locator('button[type="submit"]'),
+      this.page.getByRole('button', { name: 'Search' })
     ];
   }
 

@@ -33,25 +33,32 @@ export class CarDetailsPage {
     return [
       this.page.getByRole('heading', { level: 1 }),
       this.page.getByRole('heading', { level: 2 }),
+      this.page.getByRole('heading', { level: 3 }),
     ];
   }
 
   private priceSummaryCandidates(): Locator[] {
     return [
-      this.page.getByText(/price summary|total price|your price/i),
+      this.page.getByText(/price summary|total price|your price|car price breakdown/i),
       this.page.locator('[data-testid="price-summary"]'),
     ];
   }
 
+  /**
+   * After clicking "View deal" the live site re-checks availability/pricing
+   * before rendering the details/extras page, which can comfortably take
+   * longer than the default expect timeout - so this waits well beyond it
+   * rather than relying on the global default.
+   */
   async assertReached(): Promise<void> {
-    await expect(this.page).not.toHaveURL(/search|results/i);
-    const heading = await this.firstMatch(this.headingCandidates(), 20_000);
+    await expect(this.page).not.toHaveURL(/search|results/i, { timeout: 45_000 });
+    const heading = await this.firstMatch(this.headingCandidates(), 30_000);
     await expect(heading).toBeVisible();
   }
 
   /** Best-effort check that a price summary is shown on the details/extras page. */
   async expectPriceSummaryVisible(): Promise<void> {
-    const priceSummary = await this.firstMatch(this.priceSummaryCandidates(), 10_000);
+    const priceSummary = await this.firstMatch(this.priceSummaryCandidates(), 15_000);
     await expect(priceSummary).toBeVisible();
   }
 }
