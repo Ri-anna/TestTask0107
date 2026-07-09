@@ -1,4 +1,11 @@
 import { Locator, Page } from '@playwright/test';
+import {
+  LOCATOR_MATCH_TIMEOUT,
+  SHORT_MATCH_TIMEOUT,
+  LOCATION_SUGGESTION_TIMEOUT,
+  SEARCH_RESULTS_URL_TIMEOUT,
+  SEARCH_PAGE_LOADED_TIMEOUT,
+} from '../tests/utils/constants';
 
 /**
  * Page Object for https://www.booking.com/cars/index.html
@@ -26,7 +33,7 @@ export class CarSearchPage {
   }
 
   /** Returns the first locator (in order) that is attached/visible on the page. */
-  private async firstMatch(candidates: Locator[], timeout = 5_000): Promise<Locator> {
+  private async firstMatch(candidates: Locator[], timeout = LOCATOR_MATCH_TIMEOUT): Promise<Locator> {
     for (const locator of candidates) {
       try {
         await locator.first().waitFor({ state: 'visible', timeout });
@@ -82,7 +89,7 @@ export class CarSearchPage {
   async dismissCookieBannerIfPresent(): Promise<void> {
     for (const locator of this.cookieAcceptCandidates()) {
       try {
-        if (await locator.first().isVisible({ timeout: 3_000 })) {
+        if (await locator.first().isVisible({ timeout: SHORT_MATCH_TIMEOUT })) {
           await locator.first().click();
           return;
         }
@@ -105,7 +112,7 @@ export class CarSearchPage {
    * suggestion whose text contains `text` (case-insensitive).
    */
   async selectLocationSuggestion(text: string): Promise<void> {
-    const suggestion = await this.firstMatch(this.locationSuggestionCandidates(text), 10_000);
+    const suggestion = await this.firstMatch(this.locationSuggestionCandidates(text), LOCATION_SUGGESTION_TIMEOUT);
     await suggestion.click();
   }
 
@@ -128,7 +135,7 @@ export class CarSearchPage {
   async submitSearch(): Promise<void> {
     const button = await this.firstMatch(this.searchButtonCandidates());
     await Promise.all([
-      this.page.waitForURL(/search|results/i, { timeout: 30_000 }),
+      this.page.waitForURL(/search|results/i, { timeout: SEARCH_RESULTS_URL_TIMEOUT }),
       button.click(),
     ]);
   }
@@ -139,7 +146,7 @@ export class CarSearchPage {
    * testing conventions: "keep assertions in tests whenever possible").
    */
   async waitForLoaded(): Promise<Locator> {
-    await this.page.waitForURL(/\/cars\//, { timeout: 20_000 });
+    await this.page.waitForURL(/\/cars\//, { timeout: SEARCH_PAGE_LOADED_TIMEOUT });
     return this.firstMatch(this.locationInputCandidates());
   }
 }

@@ -1,4 +1,5 @@
 import { Locator, Page } from '@playwright/test';
+import { DETAILS_PAGE_URL_TIMEOUT, DETAILS_MARKER_VISIBLE_TIMEOUT } from '../tests/utils/constants';
 
 /**
  * Page Object for the car details / extras page reached after selecting a
@@ -64,12 +65,12 @@ export class CarDetailsPage {
    * waits for state, it doesn't assert on it.
    */
   async waitForReached(): Promise<void> {
-    await this.page.waitForURL(/\/package\/deal\//i, { timeout: 45_000 });
+    await this.page.waitForURL(/\/package\/deal\//i, { timeout: DETAILS_PAGE_URL_TIMEOUT });
 
-    await this.backToSearchResultsLink.first().waitFor({ state: 'visible', timeout: 15_000 });
-    await this.yourDealText.first().waitFor({ state: 'visible', timeout: 15_000 });
-    await this.nextAddExtrasText.first().waitFor({ state: 'visible', timeout: 15_000 });
-    await this.freeCancellationText.first().waitFor({ state: 'visible', timeout: 15_000 });
-    await this.greatChoiceText.first().waitFor({ state: 'visible', timeout: 15_000 });
+    await this.backToSearchResultsLink.first().waitFor({ state: 'visible', timeout: DETAILS_MARKER_VISIBLE_TIMEOUT });
+    await this.yourDealText.first().waitFor({ state: 'visible', timeout: DETAILS_MARKER_VISIBLE_TIMEOUT });
+    await this.nextAddExtrasText.first().waitFor({ state: 'visible', timeout: DETAILS_MARKER_VISIBLE_TIMEOUT });
+    await this.freeCancellationText.first().waitFor({ state: 'visible', timeout: DETAILS_MARKER_VISIBLE_TIMEOUT });
+    await this.greatChoiceText.first().waitFor({ state: 'visible', timeout: DETAILS_MARKER_VISIBLE_TIMEOUT });
   }
 }

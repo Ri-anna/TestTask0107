@@ -1,7 +1,7 @@
-import { Page, test, expect } from '@playwright/test';
-import { CarSearchPage } from '../pages/CarSearchPage';
-import { CarResultsPage } from '../pages/CarResultsPage';
-import { CarDetailsPage } from '../pages/CarDetailsPage';
+import { Page } from '@playwright/test';
+import { test, expect } from '../fixtures/pages.fixture';
+import { CarDetailsPage } from '../../pages/CarDetailsPage';
+import { DETAILS_MARKER_VISIBLE_TIMEOUT } from '../utils/constants';
 
 /**
  * TC-089 - Verify core car rental flow from search to details/extras page
@@ -23,9 +23,11 @@ import { CarDetailsPage } from '../pages/CarDetailsPage';
  * The flow intentionally stops before any payment or personal-detail entry.
  */
 test.describe('TC-089 - Core car rental flow', () => {
-  test('user can search for New York and reach the car details/extras page', async ({ page }) => {
-    const searchPage = new CarSearchPage(page);
-    const resultsPage = new CarResultsPage(page);
+  test('user can search for New York and reach the car details/extras page', async ({
+    page,
+    searchPage,
+    resultsPage,
+  }) => {
     let detailsPage: CarDetailsPage;
     let dealPage: Page;
 
@@ -65,7 +67,9 @@ test.describe('TC-089 - Core car rental flow', () => {
       await expect(detailsPage.nextAddExtrasText.first()).toBeVisible();
       await expect(detailsPage.freeCancellationText.first()).toBeVisible();
       await expect(detailsPage.greatChoiceText.first()).toBeVisible();
-      await expect(detailsPage.carPriceBreakdownText.first()).toBeVisible({ timeout: 15_000 });
+      await expect(detailsPage.carPriceBreakdownText.first()).toBeVisible({
+        timeout: DETAILS_MARKER_VISIBLE_TIMEOUT,
+      });
     });
   });
 });

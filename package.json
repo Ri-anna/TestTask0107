@@ -4,19 +4,31 @@
   "description": "Playwright + TypeScript automation: TC-089 core car rental flow, plus API CRUD tests for api.restful-api.dev/objects",
   "scripts": {
     "test": "playwright test",
-    "test:ui": "playwright test --project=car-rental-ui",
+    "test:ui": "playwright test --project=car-rental-ui --project=car-rental-ui-firefox --project=car-rental-ui-webkit",
+    "test:ui:chromium": "playwright test --project=car-rental-ui",
+    "test:ui:firefox": "playwright test --project=car-rental-ui-firefox",
+    "test:ui:webkit": "playwright test --project=car-rental-ui-webkit",
     "test:api": "playwright test --project=api-tests",
     "test:headed": "playwright test --project=car-rental-ui --headed",
+    "test:headed:firefox": "playwright test --project=car-rental-ui-firefox --headed",
+    "test:headed:webkit": "playwright test --project=car-rental-ui-webkit --headed",
     "test:debug": "playwright test --project=car-rental-ui --debug",
+    "test:debug:firefox": "playwright test --project=car-rental-ui-firefox --debug",
+    "test:debug:webkit": "playwright test --project=car-rental-ui-webkit --debug",
     "test:mode-ui": "playwright test --ui",
     "report": "playwright show-report",
-    "install:browsers": "playwright install --with-deps chromium",
+    "install:browsers": "playwright install --with-deps chromium firefox webkit",
     "codegen": "playwright codegen https://www.booking.com/cars/index.html",
-    "codegen:url": "playwright codegen"
+    "codegen:url": "playwright codegen",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@playwright/test": "^1.48.0",
     "@types/node": "^20.14.0",
-    "typescript": "^5.5.0"
+    "typescript": "^5.5.0",
+    "eslint": "^9.15.0",
+    "typescript-eslint": "^8.15.0"
   }
 }

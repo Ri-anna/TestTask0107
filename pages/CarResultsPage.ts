@@ -1,4 +1,12 @@
 import { Locator, Page } from '@playwright/test';
+import {
+  LOCATOR_MATCH_TIMEOUT,
+  SHORT_MATCH_TIMEOUT,
+  PROMPT_CHECK_TIMEOUT,
+  SEARCH_RESULTS_URL_TIMEOUT,
+  SIGN_IN_PROMPT_RETRY_WINDOW,
+  DEAL_PAGE_POPUP_TIMEOUT,
+} from '../tests/utils/constants';
 
 /**
  * Page Object for the car search results listing.
@@ -16,7 +24,7 @@ export class CarResultsPage {
   }
 
   /** Returns the first locator (in order) that is attached/visible on the page. */
-  private async firstMatch(candidates: Locator[], timeout = 5_000): Promise<Locator> {
+  private async firstMatch(candidates: Locator[], timeout = LOCATOR_MATCH_TIMEOUT): Promise<Locator> {
     for (const locator of candidates) {
       try {
         await locator.first().waitFor({ state: 'visible', timeout });
@@ -112,7 +120,7 @@ export class CarResultsPage {
 
     const target = this.page.locator(`[${markerAttr}="true"]`).first();
     try {
-      await target.click({ timeout: 3_000 });
+      await target.click({ timeout: SHORT_MATCH_TIMEOUT });
       return true;
     } catch {
       return false;
@@ -140,7 +148,7 @@ export class CarResultsPage {
     let dialog: Locator | null = null;
     for (const candidate of this.signInPromptDialogCandidates()) {
       try {
-        await candidate.first().waitFor({ state: 'visible', timeout: 1_500 });
+        await candidate.first().waitFor({ state: 'visible', timeout: PROMPT_CHECK_TIMEOUT });
         dialog = candidate.first();
         break;
       } catch {
@@ -150,10 +158,10 @@ export class CarResultsPage {
 
     for (const locator of this.signInPromptCloseCandidates(dialog)) {
       try {
-        if (await locator.first().isVisible({ timeout: 1_500 })) {
+        if (await locator.first().isVisible({ timeout: PROMPT_CHECK_TIMEOUT })) {
           await locator.first().click();
           if (dialog) {
-            await dialog.waitFor({ state: 'hidden', timeout: 3_000 }).catch(() => {});
+            await dialog.waitFor({ state: 'hidden', timeout: SHORT_MATCH_TIMEOUT }).catch(() => {});
           }
           return;
         }
@@ -233,13 +241,13 @@ export class CarResultsPage {
    * possible").
    */
   async waitForResults(): Promise<Locator> {
-    await this.page.waitForURL(/search|results/i, { timeout: 30_000 });
+    await this.page.waitForURL(/search|results/i, { timeout: SEARCH_RESULTS_URL_TIMEOUT });
     // The sign-in prompt can appear at any point (not tied to this specific
     // action), so keep re-checking for and dismissing it while waiting for
     // a result card to become visible, instead of a single dismiss-then-wait.
     return this.retryDismissingPromptUntil(
-      () => this.firstMatch(this.resultCardCandidates(), 3_000),
-      60_000
+      () => this.firstMatch(this.resultCardCandidates(), SHORT_MATCH_TIMEOUT),
+      SIGN_IN_PROMPT_RETRY_WINDOW
     );
   }
 
@@ -267,7 +275,7 @@ export class CarResultsPage {
     const firstCard = cards.first();
 
     const context = this.page.context();
-    const popupPromise = context.waitForEvent('page', { timeout: 45_000 });
+    const popupPromise = context.waitForEvent('page', { timeout: DEAL_PAGE_POPUP_TIMEOUT });
 
     let clicked = false;
     // Prefer a button scoped to the first card if present, else fall back to
