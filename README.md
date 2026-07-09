@@ -1,13 +1,18 @@
-# TC-089 Automation
+# Car rental automation
 
 Playwright + TypeScript automation for:
 
-> **TC-089 — Verify core car rental flow from search to details/extras page**
+
+
+1. Core car rental flow **TC-089 — Verify core car rental flow from search to details/extras page** 
+Priority: High | Type: Functional | Module: End-to-End
 > Land on the cars search page → enter pick-up location "New York" and
 > submit the search → confirm results are returned → select the first
 > available car → confirm navigation to the details/extras page.
 
-Priority: High | Type: Functional | Module: End-to-End
+2. GET, POST, DELETE public endpoints using base URL
+https://api.restful-api.dev/objects.
+
 
 ## Structure
 
@@ -34,7 +39,7 @@ tests/
     └── constants.ts    Named timeout constants (no magic numbers)
 ```
 
-`pages/` sits at the top level, alongside `tests/`, rather than nested inside it (testing conventions §1) — page objects aren't test files, so they don't belong under `tests/`.
+.
 
 Projects (see `playwright.config.ts`):
 
@@ -77,17 +82,14 @@ npm run report
 ```bash
 npm run lint        # ESLint, including @typescript-eslint/no-floating-promises
 npm run lint:fix
-npm run typecheck    # tsc --noEmit
+npm run typecheck  
 ```
 
-## Notes
+## UI Tests Notes
 
-- Targets `https://www.booking.com/cars/index.html`. Selectors follow the
-  `firstMatch()` candidate-list pattern (each page object tries a list of
-  plausible role/label/placeholder/testid locators in order and uses
-  whichever resolves first) since booking.com's markup varies by locale/A-B
-  test cohort. If a locator stops matching after a site update, update the
-  relevant `*Candidates()` array in the page object.
+- Targets `https://www.booking.com/cars/index.html`. 
+  If a locator stops matching after a site update, update the
+  relevant Candidates array in the page object.
 - Pick-up/drop-off dates are left at the widget's default preselected values.
 - The flow intentionally stops at the details/extras page and does not enter
   payment or personal details.
